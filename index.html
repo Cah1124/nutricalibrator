@@ -43,6 +43,8 @@
     }
 
     html, body {
+      width: 100%;
+      max-width: 100vw;
       min-height: 100vh;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-main);
@@ -50,6 +52,55 @@
       line-height: 1.45;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Prevent CSS Grid & Flex children (like 520px table or long selects) from expanding cards past mobile screen width */
+    .main-container,
+    .glass-card,
+    .sub-box,
+    .drop-zone,
+    .table-wrap,
+    .grid-analyzer > *,
+    .grid-outputs > *,
+    .grid-2 > *,
+    .grid-2-sm > *,
+    .grid-3 > *,
+    .grid-4 > *,
+    .grid-5 > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .table-wrap {
+      width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    select.form-control {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .main-container {
+        padding: 12px 10px 24px;
+        gap: 14px;
+      }
+      .glass-card {
+        padding: 13px;
+        border-radius: 14px;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        padding: 10px 12px;
+      }
+      .btn {
+        white-space: normal;
+        text-align: center;
+      }
     }
 
     body {
@@ -1045,7 +1096,7 @@
 
             <!-- 1600 kcal Daily Budget Bar -->
             <div class="sub-box row-wrap" style="justify-content:space-between;">
-              <div style="flex:1; min-width:220px;" class="stack-sm">
+              <div style="flex:1; min-width:0; width:100%;" class="stack-sm">
                 <div class="row-between" style="font-size:11.5px; flex-wrap:wrap;">
                   <span style="color:#cbd5e1;">1600 kcal Günlük Bütçe Payı: <strong id="budgetSharePct" class="text-emerald">0%</strong></span>
                   <span class="font-mono text-muted">Protein Hedefi (110g): <strong id="proteinSharePct" class="text-sky">0%</strong></span>
@@ -1384,7 +1435,7 @@
     function renderApiKeyStatus() {
       const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
       const btnTxt = document.getElementById("analyzeBtnText");
-      if (btnTxt) btnTxt.textContent = "Gemini Flash ile Kalibre Et (Otomatik Model)";
+      if (btnTxt) btnTxt.textContent = "Gemini Flash ile Kalibre Et";
 
       const banner = document.getElementById("apiKeyBanner");
       const dot = document.getElementById("apiStatusDot");
@@ -1863,7 +1914,7 @@ Görev:
       } finally {
         btn.disabled = false;
         spinner.classList.add("hidden");
-        btnText.textContent = "Gemini Flash ile Kalibre Et (Otomatik Model)";
+        btnText.textContent = "Gemini Flash ile Kalibre Et";
       }
     }
 
