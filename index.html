@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="true" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NutriCalibrator" />
+  <title>NutriCalibrator — Sıfır Toleranslı Kalori &amp; Makro Kalibratörü</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    /* =========================================================================
+       100% SELF-CONTAINED OFFLINE & ANDROID WEBVIEW-SAFE STYLESHEET
+       (Zero external CDN dependency — works even in Android HTML Viewer)
+       ========================================================================= */
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: rgba(15, 23, 42, 0.92);
+      --bg-surface: #0f172a;
+      --bg-input: #020617;
+      --border-subtle: rgba(51, 65, 85, 0.75);
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --teal: #14b8a6;
+      --orange: #f97316;
+      --orange-light: #fb923c;
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Toast Container */
+    #toastContainer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      z-index: 999;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      #toastContainer {
+        left: auto;
+        width: 380px;
+      }
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      border: 1px solid;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-success {
+      background: rgba(6, 78, 59, 0.96);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #d1fae5;
+    }
+
+    .toast-warning {
+      background: rgba(120, 53, 15, 0.96);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fef3c7;
+    }
+
+    .toast-error {
+      background: rgba(136, 19, 55, 0.96);
+      border-color: rgba(244, 63, 94, 0.65);
+      color: #ffe4e6;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #020617;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .model-badge {
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .nav-btn:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--emerald);
+      color: #020617;
+      border-color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .dot-amber { background: #fbbf24; }
+    .dot-emerald { background: #34d399; }
+
+    /* Main Container */
+    .main-container {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-huawei {
+      border-left: 4px solid var(--orange);
+    }
+
+    .card-coach {
+      border-left: 4px solid var(--emerald);
+    }
+
+    /* Quick API Banner */
+    .api-banner {
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.95), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .api-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .banner-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+    }
+
+    .banner-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .banner-input-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 700px) {
+      .banner-input-row {
+        width: auto;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Grids */
+    .grid-analyzer {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .grid-analyzer {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .grid-outputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .grid-outputs {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-2-sm {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-2-sm {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    /* Typography & Section Helpers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Inputs & Controls */
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    .form-control-dark {
+      background: var(--bg-input);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #10b981, #14b8a6);
+      color: #020617;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #020617;
+      font-weight: 800;
+    }
+
+    .btn-emerald:hover { background: var(--emerald-light); }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #020617;
+      font-weight: 800;
+    }
+
+    .btn-orange:hover { background: var(--orange-light); }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #020617;
+      font-weight: 800;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover { background: #334155; }
+
+    .btn-amber-soft {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-amber-soft:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .btn-rose-soft {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-rose-soft:hover { background: rgba(244, 63, 94, 0.25); }
+
+    .btn-rose-solid {
+      background: rgba(244, 63, 94, 0.92);
+      color: #ffffff;
+    }
+
+    .btn-link {
+      color: #5eead4;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding: 2px 4px;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      position: relative;
+      border-radius: 14px;
+      border: 2px dashed #334155;
+      background: rgba(15, 23, 42, 0.65);
+      overflow: hidden;
+    }
+
+    .empty-photo-box {
+      padding: 22px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-photo-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald-light);
+    }
+
+    .preview-wrap {
+      position: relative;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.88), transparent 45%, rgba(2, 6, 23, 0.45));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: rgba(2, 6, 23, 0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    thead tr {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid #1e293b;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    th, td {
+      padding: 8px 8px;
+    }
+
+    th:first-child, td:first-child {
+      padding-left: 12px;
+      text-align: left;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      font-size: 12px;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .tbl-input-text {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .tbl-input-num {
+      width: 58px;
+      text-align: right;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .tbl-input-num:focus { border-color: var(--emerald); }
+
+    /* Stat Tiles */
+    .stat-tile {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+
+    .stat-tile-emerald { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); }
+    .stat-tile-sky     { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); }
+    .stat-tile-amber   { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+    .stat-tile-rose    { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.3); }
+
+    .stat-label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .text-emerald { color: var(--emerald-light); }
+    .text-sky { color: var(--sky); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-orange { color: var(--orange-light); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #2dd4bf);
+      transition: width 0.3s ease;
+    }
+
+    /* Info Box & Tags */
+    .sub-box {
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1e293b;
+      padding: 13px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-orange { background: rgba(249, 115, 22, 0.15); color: var(--orange-light); }
+    .pill-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald-light); }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald-light);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .raw-output {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      outline: none;
+    }
+
+    .raw-output-coach {
+      color: #6ee7b7;
+    }
+
+    .quick-val-copy {
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .quick-val-copy:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    /* Footer */
+    .app-footer {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      border-top: 1px solid #0f172a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer"></div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">NutriCalibrator</h1>
+            <span id="activeModelBadge" class="model-badge font-mono">Auto Flash (v3.8)</span>
+          </div>
+          <p class="brand-subtitle">Sıfır Toleranslı Porsiyon &amp; Gizli Yağ Kalibratörü</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs">
+        <button id="tabBtnAnalyzer" type="button" class="nav-btn active">Analizör</button>
+        <button id="tabBtnHistory" type="button" class="nav-btn">Günlük (<span id="historyCountBadge">0</span>)</button>
+        <button id="tabBtnSetup" type="button" class="nav-btn">
+          <span id="apiStatusDot" class="status-dot dot-amber"></span>
+          <span>API &amp; Kurulum</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <noscript>
+      <div style="background:#7f1d1d; border:1px solid #f87171; color:#fee2e2; padding:14px 16px; border-radius:12px; font-size:13px; font-weight:600; line-height:1.5;">
+        ⚠️ Bu görüntüleyici (Android HTML Görüntüleyici / İnternet içeriği) JavaScript'i engellediği için butonlar çalışmıyor. Lütfen sağ üstteki üç nokta (⋮) menüsünden <strong>Chrome ile aç</strong> seçeneğine dokunun veya dosyayı doğrudan Google Chrome tarayıcısında açın.
+      </div>
+    </noscript>
+
+    <!-- Quick API Key Banner (shown if key not set) -->
+    <div id="apiKeyBanner" class="api-banner">
+      <div>
+        <div class="row-wrap">
+          <span class="banner-title">Adım 1: Gemini API Anahtarı</span>
+          <span style="font-size:11px; color:#94a3b8;">(Cihazınızda yerel olarak saklanır)</span>
+        </div>
+        <p class="banner-desc">Gerçek zamanlı fotoğraf analizi için Google AI Studio'dan aldığınız ücretsiz <code class="font-mono text-emerald">AIza...</code> anahtarınızı girin veya hemen test etmek için <strong>Örnek Tabak Yükle</strong> butonunu kullanın.</p>
+      </div>
+      <div class="banner-input-row">
+        <input id="quickApiKeyInput" type="password" placeholder="AIzaSy..." class="form-control form-control-dark font-mono" style="min-width:190px;" />
+        <button id="saveQuickApiBtn" type="button" class="btn btn-emerald">Kaydet</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: ANALYZER -->
+    <section id="viewAnalyzer" class="stack-md">
+
+      <!-- Input Grid -->
+      <div class="grid-analyzer">
+
+        <!-- Left Column: Photo & Context Input -->
+        <div class="glass-card stack-md">
+          <div class="section-head">
+            <h2 class="section-title">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>1. Tabak Görseli &amp; Parametreler</span>
+            </h2>
+            <button id="loadDemoBtn" type="button" class="btn-link">Örnek Tabak Yükle</button>
+          </div>
+
+          <!-- Camera / Gallery Upload Zone -->
+          <div id="dropZone" class="drop-zone">
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+
+            <!-- Empty State -->
+            <div id="photoEmptyState" class="empty-photo-box">
+              <div class="empty-photo-icon">
+                <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <p style="font-size:13.5px; font-weight:700; color:#e2e8f0;">Tabağın Fotoğrafını Çekin veya Seçin</p>
+                <p style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Çatal, kaşık veya bardak referansı gramaj doğruluğunu artırır</p>
+              </div>
+              <div class="grid-2" style="width:100%; margin-top:4px;">
+                <button id="openCameraBtn" type="button" class="btn btn-emerald">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  </svg>
+                  <span>Kamerayı Aç</span>
+                </button>
+                <button id="openGalleryBtn" type="button" class="btn btn-secondary">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>Galeriden Seç</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Preview State -->
+            <div id="photoPreviewState" class="preview-wrap hidden">
+              <img id="previewImage" src="" alt="Yemek Tabağı Önizleme" class="preview-img" />
+              <div class="preview-overlay">
+                <div class="row-between">
+                  <span id="imageResolutionBadge" class="model-badge font-mono" style="background:rgba(2,6,23,0.85);">Görsel Hazır</span>
+                  <button id="clearPhotoBtn" type="button" class="btn btn-rose-solid" style="padding:5px 10px; font-size:11px;">Görseli Kaldır</button>
+                </div>
+                <p id="imageSourceLabel" style="font-size:12px; color:#f1f5f9; font-weight:600;"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meal Type & Oil Tolerance Row -->
+          <div class="grid-2">
+            <div>
+              <label for="mealTypeSelect" class="field-label">Öğün Tipi</label>
+              <select id="mealTypeSelect" class="form-control">
+                <option value="Kahvaltı">Kahvaltı</option>
+                <option value="Öğle Yemeği" selected>Öğle Yemeği</option>
+                <option value="İkindi / Ara Öğün">İkindi / Ara Öğün</option>
+                <option value="Akşam Yemeği">Akşam Yemeği</option>
+                <option value="Maç Öncesi / Sonrası">Maç Öncesi / Sonrası</option>
+              </select>
+            </div>
+            <div>
+              <label for="oilToleranceSelect" class="field-label">Gizli Yağ Kalibrasyonu</label>
+              <select id="oilToleranceSelect" class="form-control">
+                <option value="strict" selected>Sıfır Tolerans (+Ev/Restoran Yağı)</option>
+                <option value="home_measured">Ölçülü Ev Yemeği (Not Bazlı)</option>
+                <option value="restaurant">Dışarı / Lokanta (+15g Gizli Yağ)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Gemini Model Selector -->
+          <div>
+            <label for="modelSelect" class="field-label">Gemini Görsel Analiz Modeli</label>
+            <select id="modelSelect" class="form-control font-mono text-emerald">
+              <option value="auto" selected>Otomatik Algıla &amp; Fallback (gemini-3.8 / 3.7 / 3.0 / 2.5 Flash)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Önerilen)</option>
+              <option value="gemini-3.7-flash">gemini-3.7-flash</option>
+              <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-flash-latest">gemini-flash-latest</option>
+            </select>
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label for="userNoteInput" class="field-label">Opsiyonel Mühendislik Notu / İçerik Bilgisi</label>
+            <textarea id="userNoteInput" rows="2" placeholder="Örn: 1 yemek kaşığı zeytinyağı ile pişmiş 150g tavuk göğsü ve salata..." class="form-control">Bir de görselin üstünde cacık vardı. Onu da dahil eder misin?</textarea>
+          </div>
+
+          <!-- Analyze Action Button -->
+          <div>
+            <button id="analyzeBtn" type="button" class="btn btn-primary" style="width:100%; padding:12px 16px; font-size:13.5px;">
+              <svg id="analyzeSpinner" width="16" height="16" class="hidden spin" fill="none" viewBox="0 0 24 24">
+                <circle opacity="0.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path opacity="0.8" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span id="analyzeBtnText">Gemini 2.5 Flash ile Kalibre Et</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Calibration Table & Manual Adjuster -->
+        <div class="glass-card stack-md" style="justify-content:space-between;">
+          <div class="stack-sm" style="gap:12px;">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>2. Porsiyon &amp; Gizli Yağ Kalibrasyon Tablosu</span>
+                </h2>
+                <p id="calibrationNotesBanner" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">Değerleri doğrudan düzenleyebilir veya +1 YK Zeytinyağı (+115 kcal) ekleyebilirsiniz.</p>
+              </div>
+              <div class="row-wrap">
+                <button id="addHiddenOilBtn" type="button" class="btn btn-amber-soft" style="padding:6px 10px; font-size:11.5px;">+1 YK Gizli Yağ (13g)</button>
+                <button id="addCustomItemBtn" type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:11.5px;">+ Kalem Ekle</button>
+              </div>
+            </div>
+
+            <!-- Meal Title Editable -->
+            <div class="sub-box row-between" style="padding:9px 12px;">
+              <span style="font-size:12px; font-weight:600; color:#94a3b8; flex-shrink:0;">Özel Kayıt Adı:</span>
+              <input id="customMealNameInput" type="text" value="Fırın Tavuk, Patates, Lahana Salatası &amp; Cacık" style="width:100%; background:transparent; border:none; font-size:13px; font-weight:700; color:#ffffff; outline:none;" />
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Besin Kalemi</th>
+                    <th style="text-align:right;">Gram (g)</th>
+                    <th style="text-align:right;">Kalori</th>
+                    <th style="text-align:right; color:#38bdf8;">Pro (g)</th>
+                    <th style="text-align:right; color:#fbbf24;">Karb (g)</th>
+                    <th style="text-align:right; color:#fb7185;">Yağ (g)</th>
+                    <th style="text-align:center;">Sil</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Summary Bar & 1600 kcal Target Comparison -->
+          <div class="stack-sm" style="gap:12px; padding-top:10px; border-top:1px solid #1e293b;">
+            <div class="grid-5">
+              <div class="stat-tile">
+                <span class="stat-label font-mono">Toplam Kütle</span>
+                <span id="sumGrams" class="stat-val font-mono">0 g</span>
+              </div>
+              <div class="stat-tile stat-tile-emerald">
+                <span class="stat-label font-mono text-emerald">Toplam Enerji</span>
+                <span id="sumCalories" class="stat-val font-mono text-emerald">0 kcal</span>
+              </div>
+              <div class="stat-tile stat-tile-sky">
+                <span class="stat-label font-mono text-sky">Protein</span>
+                <span id="sumProtein" class="stat-val font-mono text-sky">0 g</span>
+              </div>
+              <div class="stat-tile stat-tile-amber">
+                <span class="stat-label font-mono text-amber">Karbonhidrat</span>
+                <span id="sumCarbs" class="stat-val font-mono text-amber">0 g</span>
+              </div>
+              <div class="stat-tile stat-tile-rose">
+                <span class="stat-label font-mono text-rose">Yağ (Gizli)</span>
+                <span id="sumFat" class="stat-val font-mono text-rose">0 g</span>
+              </div>
+            </div>
+
+            <!-- 1600 kcal Daily Budget Bar -->
+            <div class="sub-box row-wrap" style="justify-content:space-between;">
+              <div style="flex:1; min-width:220px;" class="stack-sm">
+                <div class="row-between" style="font-size:11.5px; flex-wrap:wrap;">
+                  <span style="color:#cbd5e1;">1600 kcal Günlük Bütçe Payı: <strong id="budgetSharePct" class="text-emerald">0%</strong></span>
+                  <span class="font-mono text-muted">Protein Hedefi (110g): <strong id="proteinSharePct" class="text-sky">0%</strong></span>
+                </div>
+                <div class="progress-track">
+                  <div id="calorieBudgetBar" class="progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
+              <button id="saveMealToLogBtn" type="button" class="btn btn-secondary" style="border-color:rgba(16,185,129,0.4); color:#6ee7b7;">Günlüğe Ekle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO OUTPUT BOXES -->
+      <div class="grid-outputs">
+
+        <!-- KUTU 1: HUAWEI SAĞLIK -->
+        <div class="glass-card card-huawei stack-md">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <span class="pill-tag pill-orange font-mono">Kutu 1 • Huawei Sağlık</span>
+              <h3 style="font-size:15px; font-weight:800; color:#ffffff; margin-top:4px;">Huawei Sağlık "Özel Yiyecek Ekle" Kartı</h3>
+              <p style="font-size:11.5px; color:#94a3b8; margin-top:2px;">100g bazlı veya Toplam Porsiyon bazlı özel kayıt için hazır değerler.</p>
+            </div>
+            <button id="copyHuaweiBoxBtn" type="button" class="btn btn-orange">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Kartı Kopyala</span>
+            </button>
+          </div>
+
+          <div class="grid-2-sm">
+            <!-- 100g Box -->
+            <div class="sub-box stack-sm">
+              <div class="row-between" style="border-bottom:1px solid #1e293b; padding-bottom:6px;">
+                <span class="text-orange" style="font-size:11.5px; font-weight:700; text-transform:uppercase;">100 Gram Bazında</span>
+                <span class="font-mono text-muted" style="font-size:11px;">Referans: 100 g</span>
+              </div>
+              <div class="stack-sm font-mono" style="font-size:12px;">
+                <div class="row-between">
+                  <span class="text-muted">Enerji (100g):</span>
+                  <button type="button" data-copy-target="hw100Kcal" class="quick-val-copy"><span id="hw100Kcal">0</span> kcal</button>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Protein (100g):</span>
+                  <button type="button" data-copy-target="hw100Pro" class="quick-val-copy text-sky"><span id="hw100Pro">0</span> g</button>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Karbonhidrat (100g):</span>
+                  <button type="button" data-copy-target="hw100Carb" class="quick-val-copy text-amber"><span id="hw100Carb">0</span> g</button>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Yağ (100g):</span>
+                  <button type="button" data-copy-target="hw100Fat" class="quick-val-copy text-rose"><span id="hw100Fat">0</span> g</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Portion Box -->
+            <div class="sub-box stack-sm">
+              <div class="row-between" style="border-bottom:1px solid #1e293b; padding-bottom:6px;">
+                <span class="text-emerald" style="font-size:11.5px; font-weight:700; text-transform:uppercase;">Toplam Porsiyon</span>
+                <span class="font-mono" style="font-size:11px; color:#cbd5e1;">Miktar: <strong id="hwTotalGrams">0</strong> g</span>
+              </div>
+              <div class="stack-sm font-mono" style="font-size:12px;">
+                <div class="row-between">
+                  <span class="text-muted">Toplam Enerji:</span>
+                  <button type="button" data-copy-target="hwTotalKcal" class="quick-val-copy text-emerald"><span id="hwTotalKcal">0</span> kcal</button>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Toplam Protein:</span>
+                  <span class="text-sky" style="font-weight:700;"><span id="hwTotalPro">0</span> g</span>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Toplam Karb:</span>
+                  <span class="text-amber" style="font-weight:700;"><span id="hwTotalCarb">0</span> g</span>
+                </div>
+                <div class="row-between">
+                  <span class="text-muted">Toplam Yağ:</span>
+                  <span class="text-rose" style="font-weight:700;"><span id="hwTotalFat">0</span> g</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="huaweiRawOutput" class="field-label font-mono">Kopyalanabilir Huawei Sağlık Kayıt Metni</label>
+            <textarea id="huaweiRawOutput" rows="5" readonly class="raw-output font-mono"></textarea>
+          </div>
+        </div>
+
+        <!-- KUTU 2: YAŞAM KOÇU SOHBETİ -->
+        <div class="glass-card card-coach stack-md" style="justify-content:space-between;">
+          <div class="stack-md">
+            <div class="row-between" style="align-items:flex-start; flex-wrap:wrap;">
+              <div>
+                <span class="pill-tag pill-emerald font-mono">Kutu 2 • Ana Sohbet Özeti</span>
+                <h3 style="font-size:15px; font-weight:800; color:#ffffff; margin-top:4px;">Yaşam Koçu Sohbetine Yapıştırılacak Özet</h3>
+                <p style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Ana sohbete fotoğraf yüklemeden yapıştırabileceğiniz kompakt metin çıktısı.</p>
+              </div>
+              <div class="row-wrap">
+                <button id="copyCoachBoxBtn" type="button" class="btn btn-emerald">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                  </svg>
+                  <span>Özeti Kopyala</span>
+                </button>
+                <button id="downloadTxtBtn" type="button" class="btn btn-secondary">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>.txt İndir</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="coachRawOutput" class="field-label font-mono">3-4 Satırlık Kompakt Koçluk Özeti (Token Dostu)</label>
+              <textarea id="coachRawOutput" rows="8" readonly class="raw-output raw-output-coach font-mono"></textarea>
+            </div>
+          </div>
+
+          <div class="sub-box row-between" style="font-size:11.5px; color:#94a3b8; padding:10px 12px;">
+            <span>Görsel Token Tasarrufu: <strong class="text-emerald">~%98 Azalma</strong> (Saf metin)</span>
+            <span id="timestampPreview" class="font-mono"></span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: DAILY LOG HISTORY -->
+    <section id="viewHistory" class="hidden">
+      <div class="glass-card stack-md">
+        <div class="section-head">
+          <div>
+            <h2 style="font-size:16px; font-weight:800; color:#ffffff;">Günlük Kalori &amp; Makro Birikimi (1600 kcal Hedefi)</h2>
+            <p style="font-size:12px; color:#94a3b8; margin-top:2px;">Bugün kaydettiğiniz öğünlerin kümülatif toplamı ve tek tıkla kopyalanabilir günlük rapor.</p>
+          </div>
+          <div class="row-wrap">
+            <button id="copyFullDayBtn" type="button" class="btn btn-emerald">Tüm Günü Kopyala</button>
+            <button id="clearHistoryBtn" type="button" class="btn btn-rose-soft">Günlüğü Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-tile">
+            <span class="stat-label font-mono">Günlük Kalori / 1600</span>
+            <p id="dayTotalKcal" class="stat-val font-mono text-emerald">0 / 1600 kcal</p>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label font-mono">Günlük Protein / 110g</span>
+            <p id="dayTotalPro" class="stat-val font-mono text-sky">0 / 110 g</p>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label font-mono">Günlük Karbonhidrat</span>
+            <p id="dayTotalCarb" class="stat-val font-mono text-amber">0 g</p>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label font-mono">Günlük Yağ</span>
+            <p id="dayTotalFat" class="stat-val font-mono text-rose">0 g</p>
+          </div>
+        </div>
+
+        <div id="historyListContainer" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: API KEY & ANDROID PWA SETUP GUIDE -->
+    <section id="viewSetup" class="hidden">
+      <div class="glass-card stack-md">
+        <div>
+          <span class="pill-tag pill-emerald font-mono">Adım Adım Kurulum</span>
+          <h2 style="font-size:17px; font-weight:800; color:#ffffff; margin-top:6px;">Gemini API Anahtarı &amp; Android Chrome Kurulumu</h2>
+          <p style="font-size:12px; color:#94a3b8; margin-top:2px;">API anahtarınız hiçbir sunucuya gönderilmez; yalnızca telefonunuzun tarayıcı hafızasında (<code class="font-mono text-emerald">localStorage</code>) saklanır.</p>
+        </div>
+
+        <div class="sub-box stack-sm">
+          <label for="fullApiKeyInput" class="field-label text-emerald">Google Gemini API Anahtarınız (Otomatik Flash Modeli)</label>
+          <div class="row-wrap">
+            <input id="fullApiKeyInput" type="password" placeholder="AIzaSy..." class="form-control form-control-dark font-mono" style="flex:1; min-width:200px;" />
+            <button id="toggleShowKeyBtn" type="button" class="btn btn-secondary">Göster / Gizle</button>
+            <button id="saveFullApiBtn" type="button" class="btn btn-emerald">Anahtarı Kaydet</button>
+            <button id="clearApiBtn" type="button" class="btn btn-rose-soft">Sil</button>
+          </div>
+          <p id="apiSavedStatusText" style="font-size:12px; color:#94a3b8;">Durum: Henüz anahtar kaydedilmedi.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="sub-box stack-sm">
+            <span class="step-num font-mono">1</span>
+            <h3 style="font-size:13.5px; font-weight:700;">Ücretsiz API Anahtarı Alın</h3>
+            <p style="font-size:12px; color:#94a3b8;"><strong>Google AI Studio</strong> (<code class="font-mono text-emerald">aistudio.google.com/app/apikey</code>) sayfasından <strong>Create API Key</strong> ile <code class="font-mono text-emerald">AIza...</code> kodunuzu alın.</p>
+          </div>
+          <div class="sub-box stack-sm">
+            <span class="step-num font-mono">2</span>
+            <h3 style="font-size:13.5px; font-weight:700;">Anahtarı Kaydedin</h3>
+            <p style="font-size:12px; color:#94a3b8;">Yukarıdaki kutuya anahtarınızı yapıştırıp <strong>Anahtarı Kaydet</strong> butonuna basın. Uygulama güncel Flash modelini otomatik seçer.</p>
+          </div>
+          <div class="sub-box stack-sm">
+            <span class="step-num font-mono">3</span>
+            <h3 style="font-size:13.5px; font-weight:700;">Android'de Chrome ile Açın</h3>
+            <p style="font-size:12px; color:#94a3b8;">İndirdiğiniz <code class="font-mono text-emerald">nutricalibrator.html</code> dosyasını "HTML Görüntüleyici" yerine <strong>Google Chrome</strong> ile açıp sağ üst menüden <strong>Ana ekrana ekle</strong> deyin.</p>
+          </div>
+        </div>
+
+        <div class="row-between" style="flex-wrap:wrap; padding-top:10px; border-top:1px solid #1e293b;">
+          <span style="font-size:12px; color:#94a3b8;">Tüm tasarım ve motor %100 gömülüdür (harici CDN gerektirmez, çevrimdışı açılışta bile bozulmaz).</span>
+          <button id="downloadStandaloneHtmlBtn" type="button" class="btn btn-teal">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Tek Dosya HTML İndir (nutricalibrator.html)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <span>NutriCalibrator • Mühendislik Hassasiyetli Besin &amp; Makro Kalibrasyonu</span>
+    <span>Hedef: 1600 kcal / 100-120g Protein • Huawei Sağlık &amp; Yaşam Koçu Senkronize</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SABİT AYARLAR & OPSİYONEL VARSAYILAN API ANAHTARI
+    // =========================================================================
+    const DEFAULT_GEMINI_API_KEY = ""; // Güvenlik için boş bırakın; uygulama içinden 1 kez girmeniz yeterlidir (localStorage kaydeder).
+    const STORAGE_KEY_API = "nutricalibrator_gemini_api_key_v1";
+    const STORAGE_KEY_LOG = "nutricalibrator_daily_log_v1";
+    const STORAGE_KEY_MODEL = "nutricalibrator_gemini_model_v1";
+
+    let state = {
+      apiKey: DEFAULT_GEMINI_API_KEY,
+      preferredModel: "auto",
+      lastWorkingModel: "",
+      imageBase64: null,
+      imageMimeType: "image/jpeg",
+      imageName: "",
+      mealType: "Öğle Yemeği",
+      mealTitle: "Fırın Tavuk, Patates, Lahana Salatası & Cacık",
+      calibrationNote: "Görseldeki fırın tavuk, elma dilim patates, köz biber/domates, lahana-havuç salatası ve 1 kase cacık; tepsi/salata yüzey parlaklığı (+13g gizli yağ) ile kalibre edildi.",
+      items: [
+        { id: "item-1", name: "Fırında Kızarmış Tavuk (Kemiksiz net et)", grams: 160, kcal: 310, protein: 38.4, carbs: 0.0, fat: 16.5 },
+        { id: "item-2", name: "Fırın Patates Dilimleri & Köz Biber/Domates", grams: 130, kcal: 135, protein: 2.8, carbs: 26.5, fat: 2.0 },
+        { id: "item-3", name: "Lahana, Havuç & Kapya Biber Salatası", grams: 130, kcal: 42, protein: 1.6, carbs: 8.4, fat: 0.3 },
+        { id: "item-4", name: "Ev Yapımı Cacık (1 Kase - Nottan Eklendi)", grams: 180, kcal: 105, protein: 6.2, carbs: 7.5, fat: 5.4 },
+        { id: "item-5", name: "Gizli Fırın Tepsi & Salata Yağı (1 YK)", grams: 13, kcal: 115, protein: 0.0, carbs: 0.0, fat: 13.0 }
+      ],
+      dailyLog: []
+    };
+
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, value) {
+      try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+    function safeRemoveStorage(key) {
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const cls = type === "error" ? "toast-error" : type === "warning" ? "toast-warning" : "toast-success";
+      toast.className = `toast-item ${cls}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${label} panoya kopyalandı!`);
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} panoya kopyalandı!`);
+      } catch (err) {
+        showToast("Kopyalama başarısız oldu, metni seçerek kopyalayın.", "error");
+      }
+      document.body.removeChild(temp);
+    }
+
+    function getFormattedDateTime() {
+      const now = new Date();
+      const d = now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const t = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      return `${d} ${t}`;
+    }
+
+    function r1(num) {
+      return Math.round((Number(num) || 0) * 10) / 10;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 2. RENDER & CALCULATION ENGINE
+    // =========================================================================
+    function renderAll() {
+      renderApiKeyStatus();
+      renderItemsTable();
+      renderOutputs();
+      renderDailyHistory();
+    }
+
+    function renderApiKeyStatus() {
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      const btnTxt = document.getElementById("analyzeBtnText");
+      if (btnTxt) btnTxt.textContent = "Gemini Flash ile Kalibre Et (Otomatik Model)";
+
+      const banner = document.getElementById("apiKeyBanner");
+      const dot = document.getElementById("apiStatusDot");
+      const statusText = document.getElementById("apiSavedStatusText");
+      const fullInput = document.getElementById("fullApiKeyInput");
+      const quickInput = document.getElementById("quickApiKeyInput");
+
+      if (hasKey) {
+        banner.classList.add("hidden");
+        dot.className = "status-dot dot-emerald";
+        const masked = state.apiKey.slice(0, 6) + "..." + state.apiKey.slice(-4);
+        statusText.innerHTML = `Durum: <strong class="text-emerald">Aktif (${masked})</strong> — Gemini Flash hazır.`;
+        if (fullInput.value !== state.apiKey) fullInput.value = state.apiKey;
+        if (quickInput.value !== state.apiKey) quickInput.value = state.apiKey;
+      } else {
+        banner.classList.remove("hidden");
+        dot.className = "status-dot dot-amber";
+        statusText.innerHTML = `Durum: <span class="text-amber">API Anahtarı girilmedi.</span> Örnek kalibrasyon modunda veya anahtar girerek kullanabilirsiniz.`;
+      }
+    }
+
+    function calculateTotals() {
+      let grams = 0, kcal = 0, protein = 0, carbs = 0, fat = 0;
+      state.items.forEach(item => {
+        grams += Number(item.grams) || 0;
+        kcal += Number(item.kcal) || 0;
+        protein += Number(item.protein) || 0;
+        carbs += Number(item.carbs) || 0;
+        fat += Number(item.fat) || 0;
+      });
+      const safeGrams = grams > 0 ? grams : 100;
+      const factor100 = 100 / safeGrams;
+
+      return {
+        grams: Math.round(grams),
+        kcal: Math.round(kcal),
+        protein: r1(protein),
+        carbs: r1(carbs),
+        fat: r1(fat),
+        per100: {
+          kcal: Math.round(kcal * factor100),
+          protein: r1(protein * factor100),
+          carbs: r1(carbs * factor100),
+          fat: r1(fat * factor100)
+        }
+      };
+    }
+
+    function renderItemsTable() {
+      const tbody = document.getElementById("itemsTableBody");
+      tbody.innerHTML = "";
+
+      state.items.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <input type="text" data-id="${item.id}" data-field="name" value="${escapeHtml(item.name)}" class="item-input tbl-input-text" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="1" min="0" data-id="${item.id}" data-field="grams" value="${item.grams}" class="item-input tbl-input-num font-mono" style="color:#ffffff;" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="1" min="0" data-id="${item.id}" data-field="kcal" value="${item.kcal}" class="item-input tbl-input-num font-mono text-emerald" style="font-weight:700;" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="0.5" min="0" data-id="${item.id}" data-field="protein" value="${item.protein}" class="item-input tbl-input-num font-mono text-sky" style="width:52px;" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="0.5" min="0" data-id="${item.id}" data-field="carbs" value="${item.carbs}" class="item-input tbl-input-num font-mono text-amber" style="width:52px;" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="0.5" min="0" data-id="${item.id}" data-field="fat" value="${item.fat}" class="item-input tbl-input-num font-mono text-rose" style="width:52px;" />
+          </td>
+          <td style="text-align:center;">
+            <button type="button" data-remove-id="${item.id}" class="remove-item-btn" style="color:#94a3b8; padding:4px 6px; font-weight:700;">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".item-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const id = e.target.getAttribute("data-id");
+          const field = e.target.getAttribute("data-field");
+          const targetItem = state.items.find(i => i.id === id);
+          if (!targetItem) return;
+
+          if (field === "name") {
+            targetItem.name = e.target.value;
+          } else if (field === "grams") {
+            const newGrams = Number(e.target.value) || 0;
+            const oldGrams = Number(targetItem.grams) || 0;
+            if (oldGrams > 0 && newGrams > 0) {
+              const ratio = newGrams / oldGrams;
+              targetItem.kcal = Math.round(targetItem.kcal * ratio);
+              targetItem.protein = r1(targetItem.protein * ratio);
+              targetItem.carbs = r1(targetItem.carbs * ratio);
+              targetItem.fat = r1(targetItem.fat * ratio);
+              targetItem.grams = newGrams;
+              renderItemsTable();
+            } else {
+              targetItem.grams = newGrams;
+            }
+          } else {
+            targetItem[field] = Number(e.target.value) || 0;
+          }
+          renderOutputs();
+        });
+      });
+
+      tbody.querySelectorAll(".remove-item-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-remove-id");
+          state.items = state.items.filter(i => i.id !== id);
+          renderItemsTable();
+          renderOutputs();
+        });
+      });
+    }
+
+    function renderOutputs() {
+      const totals = calculateTotals();
+      const dt = getFormattedDateTime();
+      const mealType = document.getElementById("mealTypeSelect").value;
+      const customTitle = document.getElementById("customMealNameInput").value.trim() || `${mealType} (Kalibre)`;
+
+      document.getElementById("calibrationNotesBanner").textContent = state.calibrationNote;
+
+      document.getElementById("sumGrams").textContent = `${totals.grams} g`;
+      document.getElementById("sumCalories").textContent = `${totals.kcal} kcal`;
+      document.getElementById("sumProtein").textContent = `${totals.protein} g`;
+      document.getElementById("sumCarbs").textContent = `${totals.carbs} g`;
+      document.getElementById("sumFat").textContent = `${totals.fat} g`;
+
+      const kcalPct = Math.min(100, Math.round((totals.kcal / 1600) * 100));
+      const proPct = Math.min(100, Math.round((totals.protein / 110) * 100));
+      document.getElementById("budgetSharePct").textContent = `%${kcalPct} (${totals.kcal}/1600 kcal)`;
+      document.getElementById("proteinSharePct").textContent = `%${proPct} (${totals.protein}/110g)`;
+      document.getElementById("calorieBudgetBar").style.width = `${kcalPct}%`;
+
+      document.getElementById("hw100Kcal").textContent = totals.per100.kcal;
+      document.getElementById("hw100Pro").textContent = totals.per100.protein;
+      document.getElementById("hw100Carb").textContent = totals.per100.carbs;
+      document.getElementById("hw100Fat").textContent = totals.per100.fat;
+
+      document.getElementById("hwTotalGrams").textContent = totals.grams;
+      document.getElementById("hwTotalKcal").textContent = totals.kcal;
+      document.getElementById("hwTotalPro").textContent = totals.protein;
+      document.getElementById("hwTotalCarb").textContent = totals.carbs;
+      document.getElementById("hwTotalFat").textContent = totals.fat;
+
+      const huaweiText = [
+        `[HUAWEI SAĞLIK ÖZEL YİYECEK KARTI]`,
+        `Özel Kayıt Adı: ${customTitle}`,
+        `Toplam Porsiyon Gramajı: ${totals.grams} g`,
+        `--- 100 GRAM İÇİN DEĞERLER ---`,
+        `Kalori (100g): ${totals.per100.kcal} kcal | Protein: ${totals.per100.protein} g | Karbonhidrat: ${totals.per100.carbs} g | Yağ: ${totals.per100.fat} g`,
+        `--- TOPLAM PORSİYON (${totals.grams}g) ---`,
+        `Toplam Enerji: ${totals.kcal} kcal | Protein: ${totals.protein} g | Karbonhidrat: ${totals.carbs} g | Yağ: ${totals.fat} g`
+      ].join("\n");
+      document.getElementById("huaweiRawOutput").value = huaweiText;
+
+      const itemsCompact = state.items
+        .map(i => `${i.name} (${i.grams}g: ${i.kcal} kcal, P:${i.protein}g, K:${i.carbs}g, Y:${i.fat}g)`)
+        .join(" + ");
+
+      const coachText = [
+        `📋 **[${dt} | ${mealType}] — ${customTitle}**`,
+        `• **İçerik & Kalibrasyon (${totals.grams}g):** ${itemsCompact}`,
+        `• **Kalibrasyon Notu:** ${state.calibrationNote}`,
+        `• **Toplam Makro:** **${totals.kcal} kcal** | **Protein:** ${totals.protein}g | **Karb:** ${totals.carbs}g | **Yağ:** ${totals.fat}g *(1600 kcal hedefinin %${kcalPct}'i)*`
+      ].join("\n");
+
+      document.getElementById("coachRawOutput").value = coachText;
+      document.getElementById("timestampPreview").textContent = dt;
+    }
+
+    function renderDailyHistory() {
+      document.getElementById("historyCountBadge").textContent = state.dailyLog.length;
+
+      let dKcal = 0, dPro = 0, dCarb = 0, dFat = 0;
+      state.dailyLog.forEach(entry => {
+        dKcal += entry.kcal;
+        dPro += entry.protein;
+        dCarb += entry.carbs;
+        dFat += entry.fat;
+      });
+
+      document.getElementById("dayTotalKcal").textContent = `${Math.round(dKcal)} / 1600 kcal`;
+      document.getElementById("dayTotalPro").textContent = `${r1(dPro)} / 110 g`;
+      document.getElementById("dayTotalCarb").textContent = `${r1(dCarb)} g`;
+      document.getElementById("dayTotalFat").textContent = `${r1(dFat)} g`;
+
+      const container = document.getElementById("historyListContainer");
+      if (state.dailyLog.length === 0) {
+        container.innerHTML = `<div class="sub-box" style="text-align:center; font-size:12px; color:#94a3b8; padding:22px;">Henüz bugünkü günlüğe öğün eklenmedi. Analiz sonrasında "Günlüğe Ekle" butonuna basarak tüm günün toplamını takip edebilirsiniz.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      state.dailyLog.forEach((entry, idx) => {
+        const div = document.createElement("div");
+        div.className = "sub-box row-between";
+        div.style.flexWrap = "wrap";
+        div.innerHTML = `
+          <div>
+            <div class="row-wrap" style="margin-bottom:3px;">
+              <span class="pill-tag pill-emerald font-mono">${escapeHtml(entry.mealType)}</span>
+              <span style="font-size:12.5px; font-weight:700; color:#ffffff;">${escapeHtml(entry.title)}</span>
+              <span class="font-mono" style="font-size:11px; color:#64748b;">${escapeHtml(entry.time)}</span>
+            </div>
+            <p class="font-mono" style="font-size:12px; color:#cbd5e1;">${entry.grams}g • <strong class="text-emerald">${entry.kcal} kcal</strong> (P: ${entry.protein}g | K: ${entry.carbs}g | Y: ${entry.fat}g)</p>
+          </div>
+          <button type="button" data-log-index="${idx}" class="delete-log-btn btn btn-rose-soft" style="padding:5px 10px; font-size:11px;">Kaldır</button>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll(".delete-log-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-log-index"));
+          state.dailyLog.splice(idx, 1);
+          safeSetStorage(STORAGE_KEY_LOG, JSON.stringify(state.dailyLog));
+          renderDailyHistory();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. IMAGE HANDLING & COMPRESSION
+    // =========================================================================
+    function handleImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          state.imageBase64 = dataUrl.split(",")[1];
+          state.imageMimeType = "image/jpeg";
+          state.imageName = file.name || "kamera_tabak.jpg";
+
+          document.getElementById("previewImage").src = dataUrl;
+          document.getElementById("imageResolutionBadge").textContent = `${w}×${h}px JPEG Hazır`;
+          document.getElementById("imageSourceLabel").textContent = state.imageName;
+          document.getElementById("photoEmptyState").classList.add("hidden");
+          document.getElementById("photoPreviewState").classList.remove("hidden");
+          showToast("Tabak görseli kalibrasyon için hazır!");
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 4. GEMINI FLASH VISION API CALL (AUTO MODEL DISCOVERY & FALLBACK)
+    // =========================================================================
+    async function analyzeWithGemini() {
+      const userNote = document.getElementById("userNoteInput").value.trim();
+      const mealType = document.getElementById("mealTypeSelect").value;
+      const oilMode = document.getElementById("oilToleranceSelect").value;
+
+      if (!state.imageBase64 && !userNote) {
+        showToast("Lütfen bir yemek fotoğrafı yükleyin veya yemek içeriğini not kutusuna yazın.", "warning");
+        return;
+      }
+
+      if (!state.apiKey || state.apiKey.trim().length < 10) {
+        showToast("API Anahtarı girilmediği için Akıllı Mühendislik Simülasyonu çalıştırıldı. Gerçek kamera analizi için üstten Gemini API anahtarınızı kaydedin.", "warning");
+        runSmartLocalCalibration(userNote, mealType, oilMode);
+        return;
+      }
+
+      const btn = document.getElementById("analyzeBtn");
+      const spinner = document.getElementById("analyzeSpinner");
+      const btnText = document.getElementById("analyzeBtnText");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      btnText.textContent = "Gemini Flash Tabağı Kalibre Ediyor...";
+
+      try {
+        const oilInstruction = oilMode === "restaurant"
+          ? "Dışarı/lokanta yemeği: Yüzey parlaklığını ve sosları dikkate alarak en az +15g (135 kcal) gizli pişirme yağını ayrı bir kalem olarak ekle."
+          : oilMode === "home_measured"
+          ? "Ev yemeği: Kullanıcının notundaki yağ miktarını esas al, notta belirtilmemişse en az +10g (90 kcal) pişirme yağı ekle."
+          : "Sıfır Toleranslı Kalibrasyon: Tabağın boyutunu, çatal/kaşık referansını ve yemeğin yüzey parlaklığını dikkate alarak ev yemeklerindeki gizli pişirme yağlarını (+100-150 kcal / 12-16g yağ) ve fırın/paketli ürünlerin gerçek kalorilerini eksiksiz hesaba kat.";
+
+        const promptText = `Sen "NutriCalibrator" adında, sıfır toleranslı bir mühendislik beslenme ve kalori kalibrasyon uzmanısın.
+Öğün Tipi: ${mealType}
+Kullanıcı Notu: ${userNote || "Belirtilmedi (Görselden analiz et)"}
+Kalibrasyon Kuralı: ${oilInstruction}
+
+Görev:
+1. Görseldeki (veya nottaki) yemekleri, tabak çapı ve çatal/kaşık referansıyla gerçekçi gramaj (g) olarak tahmin et.
+2. Gizli pişirme yağını veya sos yağını mutlaka ayrı bir kalem olarak ("Gizli Pişirme / Sos Yağı") kalemler listesine ekle.
+3. Yanıtı SADECE geçerli bir JSON objesi olarak döndür:
+{
+  "mealTitle": "Kısa ve net yemek adı (Örn: Zeytinyağlı Tavuk Sote & Bulgur)",
+  "calibrationNote": "Tabak referansı, yüzey parlaklığı ve gizli yağ hakkında 1 cümlelik mühendislik kalibrasyon açıklaması",
+  "items": [
+    {
+      "name": "Besin adı",
+      "grams": 150,
+      "kcal": 240,
+      "protein": 35.0,
+      "carbs": 4.0,
+      "fat": 8.5
+    }
+  ]
+}`;
+
+        const parts = [{ text: promptText }];
+        if (state.imageBase64) {
+          parts.push({
+            inline_data: {
+              mime_type: state.imageMimeType,
+              data: state.imageBase64
+            }
+          });
+        }
+
+        const selectedModel = document.getElementById("modelSelect").value;
+        const cleanKey = state.apiKey.trim();
+
+        let candidateModels = [];
+        if (selectedModel !== "auto") candidateModels.push(selectedModel);
+        if (state.lastWorkingModel && !candidateModels.includes(state.lastWorkingModel)) {
+          candidateModels.push(state.lastWorkingModel);
+        }
+        ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.0-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"].forEach(m => {
+          if (!candidateModels.includes(m)) candidateModels.push(m);
+        });
+
+        let data = null;
+        let usedModel = "";
+        let lastErrorMsg = "";
+
+        // Try native AI Studio endpoint first; if AQ. key gets 401/403 on Studio, also probe Vertex AI Express host
+        const endpointsToTry = cleanKey.startsWith("AQ.")
+          ? [
+              (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+              (m) => `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+            ]
+          : [
+              (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+            ];
+
+        outerLoop:
+        for (let h = 0; h < endpointsToTry.length; h++) {
+          const buildUrl = endpointsToTry[h];
+          for (let i = 0; i < candidateModels.length; i++) {
+            const modelName = candidateModels[i];
+            btnText.textContent = `Kalibre Ediliyor (${modelName})...`;
+            const endpoint = buildUrl(modelName);
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: {
+                  temperature: 0.2,
+                  responseMimeType: "application/json"
+                }
+              })
+            });
+
+            if (response.ok) {
+              data = await response.json();
+              usedModel = modelName;
+              break outerLoop;
+            } else {
+              const errData = await response.json().catch(() => ({}));
+              const msg = errData?.error?.message || `API Hatası (${response.status})`;
+              lastErrorMsg = msg;
+
+              const suggestedMatch = msg.match(/use\s+models\/([a-zA-Z0-9._-]+)/i) || msg.match(/models\/(gemini-[a-zA-Z0-9._-]+)/i);
+              if (suggestedMatch && suggestedMatch[1]) {
+                const suggestedModel = suggestedMatch[1].trim();
+                if (!candidateModels.includes(suggestedModel)) {
+                  candidateModels.splice(i + 1, 0, suggestedModel);
+                }
+              }
+
+              // If 401/403 on first host and we have a second host (Vertex Express for AQ. keys), switch host immediately
+              if ((response.status === 401 || response.status === 403) && h + 1 < endpointsToTry.length) {
+                break;
+              }
+              if (msg.toLowerCase().includes("api key not valid") && h + 1 >= endpointsToTry.length) {
+                throw new Error(msg);
+              }
+            }
+          }
+        }
+
+        if (!data) {
+          const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
+          if (listResp.ok) {
+            const listJson = await listResp.json();
+            const availableModels = (listJson.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+              .map(m => m.name.replace(/^models\//, ""));
+            const flashModels = availableModels.filter(n => n.includes("flash") && !n.includes("tts") && !n.includes("image"));
+            const tryDynamic = flashModels.length > 0 ? flashModels : availableModels;
+
+            for (const dynModel of tryDynamic) {
+              if (candidateModels.includes(dynModel)) continue;
+              btnText.textContent = `Kalibre Ediliyor (${dynModel})...`;
+              const resp2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${dynModel}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contents: [{ parts }],
+                  generationConfig: { temperature: 0.2, responseMimeType: "application/json" }
+                })
+              });
+              if (resp2.ok) {
+                data = await resp2.json();
+                usedModel = dynModel;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!data) {
+          throw new Error(lastErrorMsg || "Uygun bir Gemini modeli bulunamadı.");
+        }
+
+        state.lastWorkingModel = usedModel;
+        safeSetStorage(STORAGE_KEY_MODEL, usedModel);
+        const badgeEl = document.getElementById("activeModelBadge");
+        if (badgeEl) badgeEl.textContent = usedModel;
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanedJson = rawText.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          state.mealTitle = parsed.mealTitle || `${mealType} (Kalibre)`;
+          state.calibrationNote = parsed.calibrationNote || `${usedModel} görsel kalibrasyonu tamamlandı.`;
+          document.getElementById("customMealNameInput").value = state.mealTitle;
+          state.items = parsed.items.map((it, idx) => ({
+            id: `gem-${Date.now()}-${idx}`,
+            name: String(it.name || "Kalem"),
+            grams: Math.round(Number(it.grams) || 100),
+            kcal: Math.round(Number(it.kcal) || 100),
+            protein: r1(it.protein),
+            carbs: r1(it.carbs),
+            fat: r1(it.fat)
+          }));
+          renderAll();
+          showToast(`Kalibrasyon tamamlandı (${usedModel})!`);
+        } else {
+          throw new Error("API yanıt formatı çözümlenemedi.");
+        }
+      } catch (err) {
+        showToast(`Analiz Hatası: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        btnText.textContent = "Gemini Flash ile Kalibre Et (Otomatik Model)";
+      }
+    }
+
+    function runSmartLocalCalibration(userNote, mealType, oilMode) {
+      const oilGrams = oilMode === "restaurant" ? 16 : oilMode === "strict" ? 13 : 10;
+      const oilKcal = Math.round(oilGrams * 8.84);
+
+      if (userNote && userNote.length > 3) {
+        state.mealTitle = `${mealType}: ${userNote.slice(0, 38)}`;
+        state.calibrationNote = `Not bazlı sıfır tolerans kalibrasyonu uygulandı (+${oilGrams}g / +${oilKcal} kcal gizli pişirme yağı eklendi).`;
+        document.getElementById("customMealNameInput").value = state.mealTitle;
+        state.items = [
+          { id: "sim-1", name: userNote.slice(0, 42), grams: 220, kcal: 340, protein: 32.0, carbs: 24.0, fat: 11.0 },
+          { id: "sim-2", name: "Gizli Pişirme / Tavada Kalan Yağ", grams: oilGrams, kcal: oilKcal, protein: 0.0, carbs: 0.0, fat: oilGrams }
+        ];
+      } else {
+        loadDemoPreset();
+      }
+      renderAll();
+    }
+
+    function loadDemoPreset() {
+      const presets = [
+        {
+          title: "Zeytinyağlı Somon, Kinoa & Kuşkonmaz (Kalibre)",
+          note: "26 cm tabak ve çatal referansıyla 180g net somon, 110g haşlanmış kinoa ve yüzey parlaklığından +12g (106 kcal) zeytinyağı hesaplandı.",
+          items: [
+            { id: "d1", name: "Fırın Somon Fileto (Net pişmiş)", grams: 180, kcal: 374, protein: 39.6, carbs: 0.0, fat: 23.4 },
+            { id: "d2", name: "Haşlanmış Kinoa & Yeşillik", grams: 110, kcal: 132, protein: 4.8, carbs: 23.1, fat: 2.1 },
+            { id: "d3", name: "Izgara Kuşkonmaz & Domates", grams: 95, kcal: 24, protein: 2.2, carbs: 3.9, fat: 0.2 },
+            { id: "d4", name: "Gizli Pişirme & Sos Zeytinyağı", grams: 12, kcal: 106, protein: 0.0, carbs: 0.0, fat: 12.0 }
+          ]
+        },
+        {
+          title: "Ev Yapımı Köfte, Piyaz & Yoğurt (Kalibre)",
+          note: "Köfte içi yağ ve tava yüzey parlaklığı dikkate alınarak +14g (124 kcal) gizli pişirme/sos yağı sıfır toleransla eklendi.",
+          items: [
+            { id: "d5", name: "Izgara Dana Köfte (5 adet orta boy)", grams: 165, kcal: 395, protein: 36.3, carbs: 6.5, fat: 24.2 },
+            { id: "d6", name: "Kuru Fasulye Piyazı (Soğan & Yumurta)", grams: 150, kcal: 195, protein: 11.4, carbs: 26.8, fat: 4.2 },
+            { id: "d7", name: "Tam Yağlı Ev Yoğurdu (3 YK)", grams: 120, kcal: 79, protein: 4.6, carbs: 5.5, fat: 4.3 },
+            { id: "d8", name: "Piyaz & Tava Gizli Zeytinyağı (1 YK+)", grams: 14, kcal: 124, protein: 0.0, carbs: 0.0, fat: 14.0 }
+          ]
+        }
+      ];
+      const chosen = presets[Math.floor(Math.random() * presets.length)];
+      state.mealTitle = chosen.title;
+      state.calibrationNote = chosen.note;
+      state.items = chosen.items;
+      document.getElementById("customMealNameInput").value = chosen.title;
+      renderAll();
+      showToast("Örnek kalibrasyon tabağı yüklendi!");
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function switchTab(tab) {
+      const views = {
+        analyzer: document.getElementById("viewAnalyzer"),
+        history: document.getElementById("viewHistory"),
+        setup: document.getElementById("viewSetup")
+      };
+      const btns = {
+        analyzer: document.getElementById("tabBtnAnalyzer"),
+        history: document.getElementById("tabBtnHistory"),
+        setup: document.getElementById("tabBtnSetup")
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove("hidden");
+          btns[k].classList.add("active");
+        } else {
+          views[k].classList.add("hidden");
+          btns[k].classList.remove("active");
+        }
+      });
+    }
+
+    let __nutriAppInitialized = false;
+    function initNutriCalibrator() {
+      if (__nutriAppInitialized) return;
+      __nutriAppInitialized = true;
+      const savedKey = safeGetStorage(STORAGE_KEY_API);
+      if (savedKey) state.apiKey = savedKey;
+      const savedModel = safeGetStorage(STORAGE_KEY_MODEL);
+      if (savedModel) {
+        state.lastWorkingModel = savedModel;
+        const badgeEl = document.getElementById("activeModelBadge");
+        if (badgeEl) badgeEl.textContent = savedModel;
+      }
+
+      const savedLog = safeGetStorage(STORAGE_KEY_LOG);
+      if (savedLog) {
+        try { state.dailyLog = JSON.parse(savedLog) || []; } catch (e) { state.dailyLog = []; }
+      }
+
+      document.getElementById("tabBtnAnalyzer").addEventListener("click", () => switchTab("analyzer"));
+      document.getElementById("tabBtnHistory").addEventListener("click", () => switchTab("history"));
+      document.getElementById("tabBtnSetup").addEventListener("click", () => switchTab("setup"));
+
+      document.getElementById("saveQuickApiBtn").addEventListener("click", () => {
+        const val = document.getElementById("quickApiKeyInput").value.trim();
+        if (!val) {
+          showToast("Lütfen geçerli bir Gemini API anahtarı girin.", "warning");
+          return;
+        }
+        state.apiKey = val;
+        safeSetStorage(STORAGE_KEY_API, val);
+        renderApiKeyStatus();
+        showToast("Gemini API anahtarınız cihazınıza kaydedildi!");
+      });
+
+      document.getElementById("saveFullApiBtn").addEventListener("click", () => {
+        const val = document.getElementById("fullApiKeyInput").value.trim();
+        if (!val) {
+          showToast("Lütfen geçerli bir Gemini API anahtarı girin.", "warning");
+          return;
+        }
+        state.apiKey = val;
+        safeSetStorage(STORAGE_KEY_API, val);
+        renderApiKeyStatus();
+        showToast("Gemini API anahtarınız kaydedildi!");
+      });
+
+      document.getElementById("clearApiBtn").addEventListener("click", () => {
+        state.apiKey = "";
+        safeRemoveStorage(STORAGE_KEY_API);
+        document.getElementById("fullApiKeyInput").value = "";
+        document.getElementById("quickApiKeyInput").value = "";
+        renderApiKeyStatus();
+        showToast("API anahtarı cihaz hafızasından silindi.", "warning");
+      });
+
+      document.getElementById("toggleShowKeyBtn").addEventListener("click", () => {
+        const inp = document.getElementById("fullApiKeyInput");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      const camInput = document.getElementById("cameraInput");
+      const galInput = document.getElementById("galleryInput");
+
+      document.getElementById("openCameraBtn").addEventListener("click", () => camInput.click());
+      document.getElementById("openGalleryBtn").addEventListener("click", () => galInput.click());
+
+      camInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+      galInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+
+      document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+        state.imageBase64 = null;
+        camInput.value = "";
+        galInput.value = "";
+        document.getElementById("photoPreviewState").classList.add("hidden");
+        document.getElementById("photoEmptyState").classList.remove("hidden");
+      });
+
+      document.getElementById("loadDemoBtn").addEventListener("click", loadDemoPreset);
+      document.getElementById("analyzeBtn").addEventListener("click", analyzeWithGemini);
+
+      document.getElementById("mealTypeSelect").addEventListener("change", renderOutputs);
+      document.getElementById("customMealNameInput").addEventListener("input", renderOutputs);
+
+      document.getElementById("addHiddenOilBtn").addEventListener("click", () => {
+        state.items.push({
+          id: `oil-${Date.now()}`,
+          name: "İlave Pişirme / Sos Zeytinyağı (1 YK)",
+          grams: 13,
+          kcal: 115,
+          protein: 0.0,
+          carbs: 0.0,
+          fat: 13.0
+        });
+        renderItemsTable();
+        renderOutputs();
+        showToast("+1 Yemek Kaşığı (13g / 115 kcal) gizli yağ eklendi.");
+      });
+
+      document.getElementById("addCustomItemBtn").addEventListener("click", () => {
+        state.items.push({
+          id: `custom-${Date.now()}`,
+          name: "Yeni Besin Kalemi",
+          grams: 100,
+          kcal: 120,
+          protein: 8.0,
+          carbs: 12.0,
+          fat: 4.0
+        });
+        renderItemsTable();
+        renderOutputs();
+      });
+
+      document.getElementById("saveMealToLogBtn").addEventListener("click", () => {
+        const totals = calculateTotals();
+        const mealType = document.getElementById("mealTypeSelect").value;
+        const title = document.getElementById("customMealNameInput").value.trim() || mealType;
+        state.dailyLog.push({
+          mealType,
+          title,
+          time: getFormattedDateTime(),
+          grams: totals.grams,
+          kcal: totals.kcal,
+          protein: totals.protein,
+          carbs: totals.carbs,
+          fat: totals.fat
+        });
+        safeSetStorage(STORAGE_KEY_LOG, JSON.stringify(state.dailyLog));
+        renderDailyHistory();
+        showToast("Öğün günlük 1600 kcal takibine eklendi!");
+      });
+
+      document.getElementById("copyHuaweiBoxBtn").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("huaweiRawOutput").value, "Huawei Sağlık Özel Kayıt Kartı");
+      });
+
+      document.getElementById("copyCoachBoxBtn").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("coachRawOutput").value, "Yaşam Koçu Sohbet Özeti");
+      });
+
+      document.querySelectorAll(".quick-val-copy").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-copy-target");
+          const val = document.getElementById(targetId).textContent;
+          copyTextToClipboard(val, `Değer (${val})`);
+        });
+      });
+
+      document.getElementById("downloadTxtBtn").addEventListener("click", () => {
+        const text = document.getElementById("coachRawOutput").value;
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `nutricalibrator_ozet_${Date.now()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Koçluk özeti .txt olarak indirildi!");
+      });
+
+      document.getElementById("downloadStandaloneHtmlBtn").addEventListener("click", () => {
+        // Clone document cleanly so transient toast messages are not saved in the downloaded file
+        const clone = document.documentElement.cloneNode(true);
+        const cloneToast = clone.querySelector("#toastContainer");
+        if (cloneToast) cloneToast.innerHTML = "";
+        const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nutricalibrator.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("nutricalibrator.html indirildi! Chrome ile açabilirsiniz.");
+      });
+
+      document.getElementById("copyFullDayBtn").addEventListener("click", () => {
+        if (state.dailyLog.length === 0) {
+          showToast("Günlükte henüz kayıtlı öğün yok.", "warning");
+          return;
+        }
+        let dKcal = 0, dPro = 0, dCarb = 0, dFat = 0;
+        const lines = state.dailyLog.map((e, i) => {
+          dKcal += e.kcal; dPro += e.protein; dCarb += e.carbs; dFat += e.fat;
+          return `${i + 1}. [${e.mealType}] ${e.title} (${e.grams}g): ${e.kcal} kcal | P:${e.protein}g | K:${e.carbs}g | Y:${e.fat}g`;
+        });
+        const report = [
+          `📊 **[GÜNLÜK TOPLAM BESLENME RAPORU — ${getFormattedDateTime()}]**`,
+          ...lines,
+          `🔥 **GÜNLÜK TOPLAM:** **${Math.round(dKcal)} / 1600 kcal** | **Protein:** ${r1(dPro)} / 110g | **Karb:** ${r1(dCarb)}g | **Yağ:** ${r1(dFat)}g`
+        ].join("\n");
+        copyTextToClipboard(report, "Tüm Günlük Beslenme Raporu");
+      });
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        state.dailyLog = [];
+        safeRemoveStorage(STORAGE_KEY_LOG);
+        renderDailyHistory();
+        showToast("Günlük kayıtlar sıfırlandı.");
+      });
+
+      renderAll();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initNutriCalibrator);
+    } else {
+      initNutriCalibrator();
+    }
+  </script>
+</body>
+</html>
